@@ -1,0 +1,82 @@
+{
+  "_comment": "DO NOT EDIT: FILE GENERATED FOR PTERODACTYL PANEL (PTDL_v2)",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-15T00:52:00-05:00",
+  "name": "CrateLink",
+  "author": "support@cratehost.in",
+  "description": "Standalone, high-throughput Lavalink v4 Discord audio node written in Rust by CrateHost.",
+  "features": null,
+  "docker_images": {
+    "Debian (Lightweight)": "ghcr.io/pterodactyl/yolks:debian"
+  },
+  "file_denylist": [],
+  "startup": "PORT={{SERVER_PORT}} ./cratelink config.toml",
+  "config": {
+    "files": "{}",
+    "startup": "{\r\n    \"done\": \"CrateLink listening\"\r\n}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\nset -euo pipefail\n\napt-get update -qq\napt-get install -y -qq curl git pkg-config libopus-dev cmake build-essential ca-certificates\n\nmkdir -p /mnt/server\ncd /mnt/server\n\nARCH=\"$(uname -m)\"\ncase \"${ARCH}\" in\n  x86_64|amd64) ASSET=\"cratelink-linux-amd64\" ;;\n  aarch64|arm64) ASSET=\"cratelink-linux-arm64\" ;;\n  *) ASSET=\"\" ;;\nesac\n\nTAG=\"${VERSION:-latest}\"\nif [ \"${TAG}\" = \"latest\" ]; then\n  TAG=$(curl -fsSL \"https://api.github.com/repos/CrateHost-in/CrateLink/releases/latest\" | grep -o '\"tag_name\": \"[^\"]*\"' | head -1 | cut -d'\"' -f4 || true)\nfi\n\nDOWNLOADED=0\nif [ -n \"${ASSET}\" ] && [ -n \"${TAG}\" ]; then\n  URL=\"https://github.com/CrateHost-in/CrateLink/releases/download/${TAG}/${ASSET}\"\n  if curl -fsSL -o /mnt/server/cratelink \"${URL}\"; then\n    chmod +x /mnt/server/cratelink\n    DOWNLOADED=1\n  fi\nfi\n\nif [ \"${DOWNLOADED}\" -eq 0 ]; then\n  echo \"Prebuilt binary not found for ${TAG:-main} (${ARCH}); building from source...\"\n  rm -rf /tmp/cratelink-src\n  if [ -n \"${TAG}\" ] && [ \"${TAG}\" != \"latest\" ]; then\n    git clone --depth 1 --branch \"${TAG}\" https://github.com/CrateHost-in/CrateLink.git /tmp/cratelink-src || git clone --depth 1 https://github.com/CrateHost-in/CrateLink.git /tmp/cratelink-src\n  else\n    git clone --depth 1 https://github.com/CrateHost-in/CrateLink.git /tmp/cratelink-src\n  fi\n  cd /tmp/cratelink-src\n  cargo build --release --locked --bin cratelink\n  cp target/release/cratelink /mnt/server/cratelink\n  chmod +x /mnt/server/cratelink\n  cp -n config.example.toml /mnt/server/config.toml || true\n  rm -rf /tmp/cratelink-src\nfi\n\ncd /mnt/server\nif [ ! -f config.toml ]; then\n  curl -fsSL -o config.toml \"https://raw.githubusercontent.com/CrateHost-in/CrateLink/main/config.example.toml\"\nfi\n\nif [ -n \"${PASSWORD:-}\" ]; then\n  sed -i \"s|^password = \\\"youshallnotpass\\\"|password = \\\"${PASSWORD}\\\"|\" config.toml\nfi\nsed -i 's|^address = \"127.0.0.1\"|address = \"0.0.0.0\"|' config.toml\nif [ \"${ENABLE_YOUTUBE:-true}\" = \"true\" ]; then\n  perl -0777 -i -pe 's/(\\[sources\\.youtube\\][^\\[]*?enabled\\s*=\\s*)false/$1true/s' config.toml\nfi\nif [ \"${ENABLE_SOUNDCLOUD:-true}\" = \"true\" ]; then\n  perl -0777 -i -pe 's/(\\[sources\\.soundcloud\\][^\\[]*?enabled\\s*=\\s*)false/$1true/s' config.toml\nfi\n\necho \"CrateLink installation complete!\"\n",
+      "container": "rust:1.85-bookworm",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "CrateLink Version",
+      "description": "Release tag to install (e.g. v1.0.0 or latest).",
+      "env_variable": "VERSION",
+      "default_value": "latest",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:32",
+      "field_type": "text"
+    },
+    {
+      "name": "Server Password",
+      "description": "Authorization password for Lavalink v4 clients.",
+      "env_variable": "PASSWORD",
+      "default_value": "youshallnotpass",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|min:1|max:128",
+      "field_type": "text"
+    },
+    {
+      "name": "Enable YouTube Source",
+      "description": "Enable built-in YouTube / ytsearch source on first install.",
+      "env_variable": "ENABLE_YOUTUBE",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Enable SoundCloud Source",
+      "description": "Enable built-in SoundCloud / scsearch source on first install.",
+      "env_variable": "ENABLE_SOUNDCLOUD",
+      "default_value": "true",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:true,false",
+      "field_type": "text"
+    },
+    {
+      "name": "Disable Update Check",
+      "description": "Set to 1 to skip startup release checks.",
+      "env_variable": "CRATELINK_NO_UPDATE_CHECK",
+      "default_value": "1",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|in:0,1",
+      "field_type": "text"
+    }
+  ]
+}
