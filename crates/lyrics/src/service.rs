@@ -29,7 +29,7 @@ impl LyricsService {
             .timeout(DEFAULT_HTTP_TIMEOUT)
             .pool_max_idle_per_host(16)
             .tcp_keepalive(Some(Duration::from_secs(30)))
-            .user_agent("CrateLink/4.8.10 (https://github.com/titanxdevz/CrateLink)")
+            .user_agent("CrateLink/1.0.0 (https://github.com/CrateHost-in/CrateLink)")
             .build()
             .unwrap_or_else(|_| Client::new());
 

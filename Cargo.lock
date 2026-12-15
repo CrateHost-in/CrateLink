@@ -367,7 +367,7 @@ dependencies = [
 
 [[package]]
 name = "cratelink"
-version = "4.8.10"
+version = "1.0.0"
 dependencies = [
  "axum",
  "bytes",

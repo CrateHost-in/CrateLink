@@ -181,7 +181,7 @@ fn build_blocking_client(
     let mut builder = BlockingClient::builder()
         .timeout(timeout)
         .pool_max_idle_per_host(8)
-        .user_agent("CrateLink/4.8.10");
+        .user_agent("CrateLink/1.0.0");
 
     if let Some(connect_timeout) = cfg.connect_timeout {
         builder = builder.connect_timeout(connect_timeout);
