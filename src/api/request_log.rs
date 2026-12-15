@@ -222,6 +222,7 @@ mod tests {
             .with_writer(LogBuffer(Arc::clone(&logs)))
             .finish();
         tracing::subscriber::with_default(subscriber, || {
+            tracing::callsite::rebuild_interest_cache();
             let runtime = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()
