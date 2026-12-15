@@ -1,0 +1,21 @@
+[package]
+name = "player"
+version = "0.1.15"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "Audio decoding, DSP filtering, resampling, and Opus encoding engine for CrateLink."
+
+[dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+bytes = "1"
+opus-rs = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "blocking"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+symphonia = { version = "0.6", features = ["all"] }
+symphonia-core = "0.6"
+tokio = { version = "1", features = ["sync", "time", "rt", "macros"] }
+tracing = "0.1"
+url = "2"
