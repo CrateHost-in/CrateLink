@@ -10,7 +10,7 @@
   "description": "Standalone, high-throughput Lavalink v4 Discord audio node written in Rust by CrateHost.",
   "features": null,
   "docker_images": {
-    "Debian (Lightweight)": "ghcr.io/pterodactyl/yolks:debian"
+    "Debian (Lightweight)": "ghcr.io/ptero-eggs/yolks:debian"
   },
   "file_denylist": [],
   "startup": "PORT={{SERVER_PORT}} ./cratelink config.toml",
